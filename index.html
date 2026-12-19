@@ -601,11 +601,12 @@ header .viewerBadge{font-size:9px;white-space:nowrap}
 #flBread button.flUnifiedImport{margin-left:auto;background:#effaf7!important;border-color:#83c3b5!important;color:#126558!important;white-space:nowrap}
 .flPointTip{font-size:10px;line-height:1.5;color:#506b69;margin:5px 0 9px}
 
-/* MAP7 v0.7.9.5: persistent desktop dock hint, outside the expanded card. */
-#flDockHelp{display:none;background:#ecf7f4ed;color:#245e59;border:1px solid #b7d6d0;
+/* The dock hint describes how to close an open operation card. */
+#flDockHelp{background:#ecf7f4ed;color:#245e59;border:1px solid #b7d6d0;
  border-bottom:none;border-radius:9px 9px 0 0;padding:5px 10px;text-align:center;
  font-size:10.5px;line-height:1.35;font-weight:700;pointer-events:none}
-@media(min-width:761px){#flDockHelp{display:block}#flPlate.is-open #flCard{margin-bottom:5px}}
+#flPlate:not(.is-open) #flDockHelp{display:none}
+@media(min-width:761px){#flPlate.is-open #flCard{margin-bottom:5px}}
 @media(max-width:760px){#flDockHelp{display:none}}
 /* Explicit private export after successful local save. Never performs implicit sharing. */
 #kpSaveDraftJson{background:#f0faf7!important;border:1px solid #85bfb2!important;color:#075c52!important;
@@ -755,7 +756,6 @@ header .viewerBadge{flex:0 0 auto;margin-left:3px}
 #michiStreetVoiceStage.is-compact .michiStreetVoicePin{width:21px;height:21px;font-size:9px}
 #michiStreetVoiceStage .displayOnly{background:#18567a;border-radius:7px}
 #michiStreetVoiceStage button:focus-visible,#michiStreetVoiceStage button:hover{outline:2px solid #224b71;z-index:1}
-#michiStreetVoiceOverview{min-height:36px;padding:7px 10px;border:1px solid #fff;border-radius:8px;background:#18567a;box-shadow:0 1px 5px #233c5380;font-size:12px}
 #michiStreetVoicePanel .layerOption{font-weight:750;line-height:1.4}
 #michiStreetVoicePanel .layerOption span:last-child{min-width:0;overflow-wrap:anywhere}
 .michiVoicePanelActions,.michiVoiceLegend{display:flex;gap:8px 12px;flex-wrap:wrap;align-items:center;margin-top:7px}
@@ -769,6 +769,11 @@ header .viewerBadge{flex:0 0 auto;margin-left:3px}
 .michiStreetVoiceCard .michiStreetVoiceText{margin:6px 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.6}
 .michiVoiceRelease{background:#eef6f9;border:1px solid #b8d2df;border-radius:8px;padding:8px 12px;margin:10px 0}
 #mapHelpBody .michiVoiceRelease h3,#mapHelpBody .michiVoiceRelease p{margin:4px 0}
+.michiVoiceProgress{position:absolute;top:0;right:calc(100% + 8px);display:grid;justify-items:center;gap:4px;padding:5px 7px 7px;border:1px solid #c4d0d7;border-radius:10px;background:#fff;color:#1b3b51;box-shadow:0 1px 5px rgba(0,0,0,.16);pointer-events:none}
+.michiVoiceProgress[hidden]{display:none!important}
+.michiVoiceProgressLabel{font-size:11px;line-height:1.2;font-weight:750;white-space:nowrap}
+.michiVoiceProgressChart{--michi-voice-votes:0%;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:conic-gradient(#18567a var(--michi-voice-votes),#dde6eb 0)}
+.michiVoiceProgressCount{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#fff;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -830,8 +835,10 @@ window.addEventListener('unhandledrejection',function(e){
       <p class="mapHelpLinks"><a href="https://readyfor.jp/projects/mierukosaten" target="_blank" rel="noopener noreferrer">光るカーブミラー実証プロジェクトの紹介ページを見る（別タブ）</a></p>
       <div class="michiVoiceRelease">
         <h3>v0.8.0.1｜街歩きの声追加</h3>
-        <p>2026年11月22日の西条酒蔵通りの街歩きで寄せられた63件を追加しました。「重ねる」の先頭で表示をオンにし、「西条酒蔵通りへ」で街歩きの範囲に移動できます。地図上の番号を押すと声の本文が開きます。</p>
-        <p>丸は声が指す地点、角丸四角は場所を限定しない声です。事故記録や交通量と重ねて見られます。</p>
+        <p>2026年11月22日の西条酒蔵通りの街歩きで寄せられた63件を、起動時から表示します。「重ねる」の「西条酒蔵通りへ」を押すと、街歩きの範囲に移動できます。</p>
+        <p><b>表示の切り替え</b>　画面下の「重ねる」を開き、一番上の「街歩きイベントの声」のチェックを外すと非表示になります。再表示するにはチェックを入れてください。</p>
+        <p>番号を押すと声の本文が開き、同じ番号をもう一度押すと閉じます。丸は声が指す地点で、本文からストリートビューを開けます。角丸四角は場所を限定しない声です。</p>
+        <p>右上の開票率には、開いた番号を一度ずつ数えます。ページを開き直すと0件から始まります。</p>
       </div>
       <h3>まずは、この3つを試してみましょう</h3>
       <div class="mapHelpQuick">
@@ -1055,7 +1062,7 @@ window.addEventListener('unhandledrejection',function(e){
 <div class="sectionHead">地図に情報を重ねる</div>
 <div id="michiStreetVoicePanel" class="layerBox">
   <label class="layerOption">
-    <input id="michiStreetVoicesOn" type="checkbox" autocomplete="off">
+    <input id="michiStreetVoicesOn" type="checkbox" autocomplete="off" checked>
     <span class="michiVoiceLegendPoint" aria-hidden="true"></span>
     <span>街歩きイベントの声_63件（2026年11月22日開催）</span>
   </label>
@@ -1255,9 +1262,7 @@ window.addEventListener('unhandledrejection',function(e){
 <main id="map">
  <div id="tiles"></div>
  <canvas id="canvas"></canvas>
- <div id="michiStreetVoiceStage" role="group" aria-label="街歩きの声の地図マーカー" hidden>
-   <button type="button" id="michiStreetVoiceOverview" hidden>西条酒蔵通り・63件</button>
- </div>
+ <div id="michiStreetVoiceStage" role="group" aria-label="街歩きの声" hidden></div>
  <svg id="leaderLayer" aria-hidden="true"></svg>
  <div id="badgeLayer" aria-hidden="true"></div>
  <div id="popupLayer"></div>
@@ -1266,6 +1271,12 @@ window.addEventListener('unhandledrejection',function(e){
   <div id="flGuide" hidden>○頂点を動かして変形 ／ 内側を動かして全体移動</div>
 <div id="polygonMapGuide" hidden><b>範囲を作図中</b>クリック／タップ＝頂点追加　｜　ドラッグ＝地図移動　｜　ホイール＝拡大縮小　｜　3点以上＝確定</div>
  <div class="mapctrl">
+   <div id="michiVoiceProgress" class="michiVoiceProgress" hidden>
+     <span class="michiVoiceProgressLabel" aria-hidden="true">開票率</span>
+     <div id="michiVoiceProgressChart" class="michiVoiceProgressChart" role="progressbar" aria-label="街歩きの声の開票率" aria-valuemin="0">
+       <span id="michiVoiceProgressCount" class="michiVoiceProgressCount"></span>
+     </div>
+   </div>
    <button id="zoomIn" title="拡大">＋</button>
    <button id="zoomOut" title="縮小">−</button>
    <button id="openGoogleCurrent" class="mapExternal" title="現在の地図中心と縮尺でGoogleマップを別タブで開く">Google地図</button>
@@ -1505,7 +1516,14 @@ const pieScopeNote=document.getElementById('pieScopeNote');
 const michiVoices=JSON.parse(document.getElementById('michiStreetVoicesData').textContent);
 const michiVoiceToggle=document.getElementById('michiStreetVoicesOn');
 const michiVoiceStage=document.getElementById('michiStreetVoiceStage');
-const michiVoiceOverview=document.getElementById('michiStreetVoiceOverview');
+const MICHI_VOICE_DETAIL_ZOOM=15;
+const MICHI_VOICE_CAPTION_GAP=48;
+const MICHI_VOICE_CAPTION_MARGIN=12;
+const MICHI_VOICE_CAPTION_LINES=[
+  '2026年11月22日の合同イベントによる',
+  '街歩きの声は、「重ねる」タブから',
+  '表示と非表示が選べます',
+];
 let michiVoiceReady=false;
 const michiVoiceCategories={mirror:'カーブミラー',parking:'駐車・乗降',surface:'路面・段差',traffic:'通行・交通',other:'その他'};
 const michiVoiceFills={white:'#fff',yellow:'#f0c44c',blue:'#5aa5e8',green:'#65ac78',orange:'#ef984a',red:'#e96567',purple:'#a78bdb',gray:'#888'};
@@ -1519,6 +1537,20 @@ const michiVoiceBounds={
   south:Math.min(...michiVoicePoints.map(point=>point.lat)),north:Math.max(...michiVoicePoints.map(point=>point.lat))
 };
 
+const michiVoiceProgress=document.getElementById('michiVoiceProgress');
+const michiVoiceProgressChart=document.getElementById('michiVoiceProgressChart');
+const michiVoiceProgressCount=document.getElementById('michiVoiceProgressCount');
+const openedMichiVoices=new Set();
+function updateMichiVoiceProgress(){
+  const opened=openedMichiVoices.size;
+  const total=michiVoicePoints.length;
+  michiVoiceProgressCount.textContent=opened+'/'+total;
+  michiVoiceProgressChart.style.setProperty('--michi-voice-votes',(total?opened/total*100:0)+'%');
+  michiVoiceProgressChart.setAttribute('aria-valuemax',String(total));
+  michiVoiceProgressChart.setAttribute('aria-valuenow',String(opened));
+  michiVoiceProgressChart.setAttribute('aria-valuetext',total+'件中'+opened+'件を開票');
+}
+
 function michiVoiceCenter(z){
   const {west,east,south,north}=michiVoiceBounds;
   return {
@@ -1527,8 +1559,19 @@ function michiVoiceCenter(z){
   };
 }
 
+function michiVoiceCaptionLayout(mapWidth){
+  const compact=mapWidth<=760;
+  return {
+    width:Math.min(compact?306:428,mapWidth-MICHI_VOICE_CAPTION_MARGIN*2),
+    height:compact?72:88,
+    fontSize:compact?14:20,
+    lineHeight:compact?19:24,
+    radius:compact?12:16,
+  };
+}
+
 function drawMichiVoiceGroups(geometry){
-  if(!michiVoiceReady||!michiVoiceToggle.checked||zoom<15)return;
+  if(!michiVoiceReady||!michiVoiceToggle.checked||zoom<MICHI_VOICE_DETAIL_ZOOM)return;
   const project=position=>screenPos({lat:position.lat,lon:position.lng},geometry);
   for(const group of michiVoices.groups){
     const points=group.positions.map(project);
@@ -1582,6 +1625,37 @@ function drawMichiVoiceGroups(geometry){
   }
 }
 
+function drawMichiVoiceCaption(geometry){
+  if(!michiVoiceReady||!michiVoiceToggle.checked||zoom<MICHI_VOICE_DETAIL_ZOOM||areaMode||flEdit)return;
+  const center=michiVoiceCenter(zoom);
+  const {x,y}=screenPos({lon:center.lon,lat:michiVoiceBounds.north},geometry);
+  const {width,height,fontSize,lineHeight,radius}=michiVoiceCaptionLayout(geometry.w);
+  const margin=MICHI_VOICE_CAPTION_MARGIN;
+  const top=y-MICHI_VOICE_CAPTION_GAP-height;
+  if(x<0||x>geometry.w||y>geometry.h||top<margin-1||width<=24)return;
+
+  const left=Math.max(margin,Math.min(x-width/2,geometry.w-width-margin));
+  ctx.save();
+  ctx.beginPath();
+  if(ctx.roundRect)ctx.roundRect(left,top,width,height,radius);
+  else ctx.rect(left,top,width,height);
+  ctx.fillStyle='rgba(255,255,255,.94)';
+  ctx.fill();
+  ctx.strokeStyle='#68716d';
+  ctx.lineWidth=1.5;
+  ctx.stroke();
+
+  ctx.font='400 '+fontSize+'px system-ui, sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillStyle='#202724';
+  const middleLine=(MICHI_VOICE_CAPTION_LINES.length-1)/2;
+  for(const [index,line] of MICHI_VOICE_CAPTION_LINES.entries()){
+    ctx.fillText(line,left+width/2,top+height/2+(index-middleLine)*lineHeight,width-24);
+  }
+  ctx.restore();
+}
+
 function placeMichiVoiceButton(button,point,geometry){
   const position=screenPos(point,geometry);
   button.hidden=position.x<0||position.y<0||position.x>geometry.w||position.y>geometry.h;
@@ -1593,17 +1667,16 @@ function placeMichiVoiceButton(button,point,geometry){
 
 function renderMichiVoicePins(){
   michiVoiceStage.hidden=!michiVoiceReady||!michiVoiceToggle.checked;
+  michiVoiceProgress.hidden=michiVoiceStage.hidden;
   if(michiVoiceStage.hidden)return;
   const geometry=mapGeom();
-  const detailed=zoom>=15;
+  const detailed=zoom>=MICHI_VOICE_DETAIL_ZOOM;
   michiVoiceStage.classList.toggle('is-compact',zoom<=16);
   michiVoiceStage.inert=!!areaMode||flEdit;
   for(const point of michiVoicePoints){
     if(detailed)placeMichiVoiceButton(point.button,point,geometry);
     else point.button.hidden=true;
   }
-  if(detailed)michiVoiceOverview.hidden=true;
-  else placeMichiVoiceButton(michiVoiceOverview,michiVoiceCenter(zoom),geometry);
 }
 
 function closeMichiVoicePopups(){
@@ -1620,6 +1693,8 @@ function showMichiVoice(point){
     return;
   }
   const {voice,number}=point;
+  const hasStreetView=voice.scope==='point'
+    &&Number.isFinite(voice.position?.lat)&&Number.isFinite(voice.position?.lng);
   const kind=voice.scope==='area'?'場所を限定しない声':voice.scope==='range'?'範囲に関する声':'地点に関する声';
   const metadata=[kind,michiVoiceCategories[voice.category],voice.provisional&&'位置は仮'].filter(Boolean);
   const card=document.createElement('div');
@@ -1634,14 +1709,27 @@ function showMichiVoice(point){
   card.innerHTML='<button class="popupClose" type="button" aria-label="街歩きの声を閉じる">×</button>'
     +'<div class="popupId">街歩きの声 '+number+'</div>'
     +'<p class="michiStreetVoiceMeta">'+metadata.map(esc).join(' ｜ ')+'</p>'
+    +(hasStreetView?'<div class="popupActions">'
+      +'<button type="button" class="openStreetView" title="最寄りのストリートビューを開く">ストリートビュー</button>'
+      +'</div>':'')
     +'<p class="michiStreetVoiceText">'+esc(voice.text)+'</p>';
   popupLayer.appendChild(card);
-  layoutPopup(card,screenPos(point,mapGeom()).x);
+  const anchor=screenPos(point,mapGeom());
+  layoutPopup(card,anchor.x,anchor.y);
+  if(!openedMichiVoices.has(number)){
+    openedMichiVoices.add(number);
+    updateMichiVoiceProgress();
+  }
   bringPopupToFront(card);
   makePopupDraggable(card);
   card.addEventListener('wheel',event=>event.stopPropagation(),{passive:true});
   card.addEventListener('pointerdown',event=>{event.stopPropagation();bringPopupToFront(card)});
   card.addEventListener('click',event=>event.stopPropagation());
+  card.querySelector('.openStreetView')?.addEventListener('click',event=>{
+    event.stopPropagation();
+    bringPopupToFront(card);
+    window.open(streetViewUrl(point),'_blank','noopener');
+  });
   card.querySelector('.popupClose').addEventListener('click',()=>{
     card.remove();
     point.button.focus({preventScroll:true});
@@ -1655,15 +1743,20 @@ function goToMichiVoices(){
   if(flRoot==='layers')flSetRoot('layers');
   const {west,east,south,north}=michiVoiceBounds;
   const width=mapEl.clientWidth,height=mapEl.clientHeight;
+  const margin=MICHI_VOICE_CAPTION_MARGIN;
+  const captionSpace=michiVoiceCaptionLayout(width).height+MICHI_VOICE_CAPTION_GAP+margin;
+  const availableHeight=Math.min(height*.90,height-captionSpace-margin);
   let targetZoom=MAX_Z;
-  while(targetZoom>16&&(
+  while(targetZoom>MICHI_VOICE_DETAIL_ZOOM&&(
     lonToX(east,targetZoom)-lonToX(west,targetZoom)>width*.83
-    ||latToY(south,targetZoom)-latToY(north,targetZoom)>height*.90
+    ||latToY(south,targetZoom)-latToY(north,targetZoom)>availableHeight
   ))targetZoom--;
-  const center=michiVoiceCenter(targetZoom);
+  const northY=latToY(north,targetZoom);
+  const pointHeight=latToY(south,targetZoom)-northY;
+  const top=Math.max((height-pointHeight)/2,Math.min(captionSpace,height-pointHeight-margin));
   zoom=targetZoom;
-  centerLat=center.lat;
-  centerLon=center.lon;
+  centerLat=yToLat(northY-top+height/2,zoom);
+  centerLon=michiVoiceCenter(zoom).lon;
   schedule();
 }
 
@@ -1683,7 +1776,13 @@ function initMichiStreetVoices(){
     schedule();
   });
   document.getElementById('michiStreetVoicesGo').addEventListener('click',goToMichiVoices);
-  michiVoiceOverview.addEventListener('click',event=>{event.stopPropagation();goToMichiVoices()});
+  updateMichiVoiceProgress();
+  window.addEventListener('pageshow',event=>{
+    if(!event.persisted)return;
+    openedMichiVoices.clear();
+    closeMichiVoicePopups();
+    updateMichiVoiceProgress();
+  });
   michiVoiceReady=true;
 }
 
@@ -1691,7 +1790,7 @@ const popupLayer=document.getElementById('popupLayer');
 const leaderLayer=document.getElementById('leaderLayer');
 const badgeLayer=document.getElementById('badgeLayer');
 let popupSerial=0, popupZ=30;
-const TILE=256, MIN_Z=9, MAX_Z=18;
+const TILE=256, MIN_Z=9, MAX_TILE_Z=18, MAX_Z=20;
 let zoom=11, centerLat=34.43, centerLon=132.73, dragging=false, dragX=0, dragY=0, dragCenterX=0, dragCenterY=0;
 let active=[], selected=[], hitPoints=[], hitDonuts=[], hitReferences=[], currentGroups=[], raf=0, tileErrors=0, tileLoads=0;
 
@@ -3204,15 +3303,33 @@ function resizeCanvas(){
  ctx.setTransform(dpr,0,0,dpr,0,0);
 }
 function drawTiles(){
- const g=mapGeom(), n=Math.pow(2,zoom), x0=Math.floor(g.ox/TILE), x1=Math.floor((g.ox+g.w)/TILE), y0=Math.floor(g.oy/TILE), y1=Math.floor((g.oy+g.h)/TILE);
- tilesEl.innerHTML=''; tileErrors=0; tileLoads=0;
+ const g=mapGeom();
+ const tileZoom=Math.min(zoom,MAX_TILE_Z);
+ const tileSize=TILE*2**(zoom-tileZoom);
+ const n=2**tileZoom;
+ const x0=Math.floor(g.ox/tileSize),x1=Math.floor((g.ox+g.w)/tileSize);
+ const y0=Math.floor(g.oy/tileSize),y1=Math.floor((g.oy+g.h)/tileSize);
+ tilesEl.replaceChildren();tileErrors=0;tileLoads=0;
  for(let tx=x0;tx<=x1;tx++)for(let ty=y0;ty<=y1;ty++){
    if(ty<0||ty>=n)continue;
    const wrap=((tx%n)+n)%n,img=document.createElement('img');
-   img.src=`https://cyberjapandata.gsi.go.jp/xyz/pale/${zoom}/${wrap}/${ty}.png`;
-   img.alt=''; img.draggable=false; img.style.left=(tx*TILE-g.ox)+'px'; img.style.top=(ty*TILE-g.oy)+'px';
-   img.onload=()=>{tileLoads++; updateTileStatus()}; img.onerror=()=>{tileErrors++; img.style.display='none'; updateTileStatus()};
+   img.alt='';img.draggable=false;
+   img.style.left=(tx*tileSize-g.ox)+'px';
+   img.style.top=(ty*tileSize-g.oy)+'px';
+   img.style.width=img.style.height=tileSize+'px';
+   img.onload=()=>{
+     if(img.parentNode!==tilesEl)return;
+     tileLoads++;
+     updateTileStatus();
+   };
+   img.onerror=()=>{
+     if(img.parentNode!==tilesEl)return;
+     tileErrors++;
+     img.style.display='none';
+     updateTileStatus();
+   };
    tilesEl.appendChild(img);
+   img.src=`https://cyberjapandata.gsi.go.jp/xyz/pale/${tileZoom}/${wrap}/${ty}.png`;
  }
 }
 function updateTileStatus(){
@@ -3514,6 +3631,7 @@ function drawPoints(){
  drawAreaOverlays();
   drawReferenceLayers();
   kpCommunityDraw();
+  drawMichiVoiceCaption(g);
 }
 function inView(list){
  const g=mapGeom();return list.filter(r=>{const p=screenPos(r,g);return p.x>=0&&p.y>=0&&p.x<=g.w&&p.y<=g.h});
@@ -4238,7 +4356,7 @@ function bringPopupToFront(card){
   card.classList.add('active');
   updateLeaderLines();
 }
-function layoutPopup(card,x){
+function layoutPopup(card,x,y=null){
   const mw=mapEl.clientWidth;
   const cards=[...popupLayer.querySelectorAll('.popupCard')];
   const index=Math.max(0,cards.indexOf(card));
@@ -4248,9 +4366,28 @@ function layoutPopup(card,x){
   let left=x+14+cascade;
   if(left+width>mw-10) left=Math.max(10,mw-width-10-cascade);
   if(left<10) left=10;
+  let top=8+(index%4)*14;
+  // Keep the clicked marker accessible, including on a narrow screen.
+  if(y!==null){
+    const gap=18;
+    const height=card.offsetHeight;
+    const coversMarker=x+gap>left&&x-gap<left+width&&y+gap>top&&y-gap<top+height;
+    if(coversMarker){
+      if(x+gap+width<=mw-10){
+        left=x+gap;
+      }else if(x-gap-width>=10){
+        left=x-gap-width;
+      }else{
+        const above=y-gap-8,below=mapEl.clientHeight-y-gap-8;
+        const openBelow=below>=above;
+        const available=Math.max(0,openBelow?below:above);
+        if(height>available)card.style.maxHeight=available+'px';
+        top=openBelow?y+gap:y-gap-Math.min(height,available);
+      }
+    }
+  }
   card.style.left=left+'px';
-  // Always start near the upper edge so the full information area is easier to see.
-  card.style.top=(8+(index%4)*14)+'px';
+  card.style.top=top+'px';
   updateLeaderLines();
 }
 
@@ -4373,12 +4510,16 @@ async function copyCoordinates(r, statusEl){
   }
 }
 
-function showPopup(r,x,y){
-  // Clicking the same accident again does not create a duplicate card.
+function showPopup(r,x,y,{toggle=false}={}){
   let card=popupLayer.querySelector(`.popupCard[data-accident-id="${r.id}"]`);
   if(card){
-    bringPopupToFront(card);
-    card.scrollTop=0;
+    if(toggle){
+      card.remove();
+      updateLeaderLines();
+    }else{
+      bringPopupToFront(card);
+      card.scrollTop=0;
+    }
     return;
   }
   card=document.createElement('div');
@@ -4401,7 +4542,7 @@ function showPopup(r,x,y){
       <button type="button" class="copyCoords coordCopy" title="緯度・経度をコピー">コピー</button>
     </div>`;
   popupLayer.appendChild(card);
-  layoutPopup(card,x);
+  layoutPopup(card,x,y);
   bringPopupToFront(card);
   makePopupDraggable(card);
 
@@ -4720,7 +4861,7 @@ mapEl.addEventListener('click',e=>{
     const d=Math.hypot(h.x-x,h.y-y);
     if(d<bd){best=h;bd=d}
   }
-  if(best)showPopup(best.r,x,y);
+  if(best)showPopup(best.r,x,y,{toggle:true});
   else if(!kihTrafficClicked(x,y))kpCommunityHit(x,y);
 });
 mapEl.addEventListener('wheel',e=>{
